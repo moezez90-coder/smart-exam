@@ -1,0 +1,5 @@
+fastapi==0.128.0
+uvicorn
+python-multipart
+openpyxl
+pypdf
