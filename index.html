@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234b4ae0'/%3E%3Cpath d='M20 9 12 5 4 9l8 4 8-4Z' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+<title>المنصة التعليمية الذكية للتقييم وكشف الغش</title>
+<style>
+:root{
+  --ink:#101c33; --ink-2:#3c4a63; --muted:#6b7891; --line:#e4e9f2;
+  --bg:#f5f7fc; --card:#ffffff;
+  --brand:#4b4ae0; --brand-2:#7c3aed; --brand-soft:#eef0ff;
+  --teal:#0ea5a4; --ok:#12a150; --warn:#c47d00; --danger:#d92d20;
+  --nav:#101c33; --nav-2:#1b2a47;
+  --r:16px; --r-sm:11px;
+  --shadow:0 1px 2px rgba(16,28,51,.05), 0 10px 26px -18px rgba(16,28,51,.45);
+  --shadow-lg:0 18px 50px -28px rgba(16,28,51,.55);
+  --font:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,system-ui,sans-serif;
+  --side:252px; --bar:60px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+h1,h2,h3,h4{margin:0 0 10px;line-height:1.35;font-weight:700}
+h1{font-size:26px}h2{font-size:21px}h3{font-size:18px}
+p{margin:0 0 10px}
+a{color:var(--brand);text-decoration:none}
+.muted{color:var(--muted);font-size:13.5px}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--danger);font-weight:600}
+.center{text-align:center}
+.hide{display:none!important}
+svg{display:block}
+
+/* ---------- app bar ---------- */
+.appbar{position:sticky;top:0;z-index:50;height:var(--bar);display:flex;align-items:center;gap:10px;
+  padding:0 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 6px 14px -8px var(--brand)}
+.brand-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.brand-txt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt .b-short{display:none}
+.brand-txt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-end{margin-inline-start:auto;display:flex;align-items:center;gap:6px;min-width:0}
+.who{display:flex;align-items:center;gap:8px;min-width:0}
+.who-name{font-weight:600;font-size:14px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-role{font-size:12px;color:var(--muted);background:#f1f4fa;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.icon-btn{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);border-radius:12px;cursor:pointer;padding:0}
+.icon-btn:hover{background:#f3f5fb}
+#navbtn{display:none}
+body.in .icon-btn.logout{display:grid}
+.icon-btn.logout{display:none}
+
+/* ---------- layout ---------- */
+#app{min-height:calc(100vh - var(--bar))}
+.sidebar{position:fixed;top:var(--bar);right:0;bottom:0;width:var(--side);z-index:60;
+  background:linear-gradient(180deg,var(--nav),var(--nav-2));color:#e8ecf6;display:flex;flex-direction:column;
+  padding:16px 12px;overflow-y:auto}
+.side-title{font-size:12px;letter-spacing:.4px;color:#93a2c0;padding:6px 10px 10px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;padding:12px 12px;border:0;border-radius:12px;
+  background:transparent;color:#cfd8ea;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;text-align:start;min-height:46px}
+.nav-item .ic{width:22px;height:22px;flex:0 0 auto;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.on{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 8px 18px -12px #000}
+.nav-item.on .ic{opacity:1}
+.side-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid rgba(255,255,255,.1)}
+.side-user{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;
+  background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+.side-user .nm{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-user .rl{font-size:11.5px;color:#93a2c0}
+.side-out{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.18);background:transparent;color:#e8ecf6;font:inherit;font-size:13.5px;cursor:pointer;min-height:42px}
+.side-out:hover{background:rgba(255,255,255,.09)}
+.scrim{display:none}
+.content{margin-right:var(--side);padding:22px 22px 40px;max-width:1180px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-head h2{margin:0}
+.page-head .sub{color:var(--muted);font-size:13.5px}
+
+/* ---------- cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  box-shadow:var(--shadow);margin-bottom:16px}
+.card>h3{display:flex;align-items:center;gap:8px}
+.card-flat{box-shadow:none;background:#fbfcfe}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 150px;min-width:0}
+.row .fit{flex:0 0 auto}
+.loading{padding:26px;text-align:center;color:var(--muted)}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+input,textarea,select{width:100%;max-width:100%;padding:12px 13px;border:1px solid #d5dcec;border-radius:var(--r-sm);
+  font:inherit;font-size:15px;background:#fff;color:var(--ink);min-height:46px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:104px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(75,74,224,.13)}
+input[type=file]{padding:9px;background:#f8faff;min-height:48px;font-size:13.5px}
+input[type=number]{max-width:140px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;min-height:46px;
+  border:1px solid transparent;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:filter .15s,transform .05s;
+  box-shadow:0 8px 18px -14px var(--brand)}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.55;cursor:default;filter:none}
+.btn.ghost{background:#eef1f9;color:var(--ink);box-shadow:none}
+.btn.ghost:hover{background:#e6ebf6}
+.btn.line{background:#fff;border-color:#d5dcec;color:var(--ink-2);box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#e5484d,#d92d20);box-shadow:0 8px 18px -14px var(--danger)}
+.btn.sm{padding:8px 13px;min-height:38px;font-size:13.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn.soft-ok{background:#e8f8ee;color:#0d7a3c;box-shadow:none}
+
+/* ---------- tags / pills ---------- */
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.t0{background:#e8f8ee;color:#0d7a3c}
+.t1{background:#fdf3dc;color:#8a5b00}
+.t2{background:#fdeaea;color:#a81a12}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#f1f4fb;color:var(--ink-2);border-radius:20px;
+  padding:4px 11px;font-size:12.5px;font-weight:600}
+
+/* ---------- auth (login / register) ---------- */
+.auth{display:grid;grid-template-columns:1.05fr .95fr;gap:0;min-height:calc(100vh - var(--bar));
+  background:radial-gradient(1200px 600px at 100% -10%,#e9ecff 0%,transparent 60%),var(--bg)}
+.auth-hero{padding:48px 44px;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(150deg,#151f3a 0%,#23305a 55%,#3b2a6b 100%);color:#fff;position:relative;overflow:hidden}
+.auth-hero:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,58,237,.55),transparent 65%);inset-inline-start:-120px;bottom:-160px}
+.auth-hero h1{font-size:32px;margin-bottom:14px;position:relative}
+.auth-hero p{color:#c9d3e8;font-size:15.5px;max-width:38ch;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
+  padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:22px;width:fit-content;position:relative}
+.hero-list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px;position:relative}
+.hero-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#dbe3f3}
+.hero-list .tick{width:22px;height:22px;border-radius:50%;background:rgba(14,165,164,.9);display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
+.auth-side{padding:40px 24px;display:flex;align-items:center;justify-content:center}
+.auth-card{width:100%;max-width:430px;background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:28px 26px;box-shadow:var(--shadow-lg)}
+.auth-card h2{margin-bottom:4px}
+.auth-card .lead{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+.auth-alt{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+
+/* ---------- lists ---------- */
+.course{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.course .ico{width:44px;height:44px;border-radius:13px;background:var(--brand-soft);color:var(--brand);
+  display:grid;place-items:center;flex:0 0 auto}
+.course .meta{flex:1 1 180px;min-width:0}
+.course .meta b{display:block;font-size:16px}
+.course .up{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%}
+.course .up input[type=file]{flex:1 1 180px;min-width:0}
+.person{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.person:last-child{border-bottom:0}
+.person .nm{flex:1 1 160px;min-width:0;font-weight:600}
+.person .kv{font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.exam-item{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.exam-item:last-child{border-bottom:0}
+.exam-item .meta{flex:1 1 220px;min-width:0}
+.exam-item .meta b{display:block;font-size:16px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sub-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff}
+.sub-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sub-head .nm{font-weight:700;font-size:15.5px}
+.score-big{font-weight:800;color:var(--brand);font-size:17px}
+.ans{border-top:1px dashed var(--line);padding:12px 0}
+.ans:first-of-type{border-top:0}
+.ans .qt{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.ans .at{white-space:pre-wrap;word-break:break-word}
+.ans .why{font-size:13px;color:var(--ink-2);background:#f7f9fe;border-radius:10px;padding:8px 10px;margin-top:8px}
+.ans .foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ans .foot input{max-width:92px;min-height:40px;padding:8px 10px;text-align:center}
+details.ev{margin-top:8px;font-size:13px;color:var(--ink-2)}
+details.ev summary{cursor:pointer;color:var(--brand);font-weight:600}
+details.ev div{padding:4px 0}
+
+/* ---------- question editor ---------- */
+.q{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fbfcfe}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.q-head b{font-size:14px;color:var(--ink-2)}
+.q .row{margin-bottom:0}
+
+/* ---------- exam taking ---------- */
+.timer{position:sticky;top:var(--bar);z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.timer .clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px;color:var(--brand);letter-spacing:1px}
+.timer .t-title{font-weight:600;font-size:14.5px;flex:1 1 140px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer.low .clock{color:var(--danger)}
+.eq{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:#fff}
+.eq .qtxt{font-size:15.5px;margin:6px 0 12px;white-space:pre-wrap}
+.eq .qn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;color:var(--brand);
+  background:var(--brand-soft);border-radius:20px;padding:4px 12px}
+.opt{display:flex;align-items:center;gap:10px;padding:12px 12px;border:1px solid var(--line);border-radius:11px;
+  margin-bottom:8px;cursor:pointer;min-height:50px}
+.opt input{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--brand);margin:0}
+.opt:hover{background:#f7f9fe}
+.eq .opt{max-width:560px}
+.submit-bar{position:sticky;bottom:0;padding:12px 0;background:linear-gradient(180deg,rgba(245,247,252,0),var(--bg) 55%)}
+
+/* ---------- responsive: phone ---------- */
+@media (max-width:860px){
+  :root{--bar:56px}
+  body{font-size:14.5px}
+  .appbar{padding:0 10px;gap:8px}
+  #navbtn{display:grid}
+  .brand-txt b{font-size:13.5px}
+  .brand-txt small{display:none}
+  .brand-txt .b-full{display:none}
+  .brand-txt .b-short{display:inline}
+  .who-role{display:none}
+  .who-name{max-width:96px;font-size:13px}
+  .sidebar{top:0;right:0;bottom:0;width:min(84vw,320px);transform:translateX(100%);transition:transform .25s ease;
+    padding:14px 12px;box-shadow:-14px 0 40px rgba(16,28,51,.3);padding-top:max(14px,env(safe-area-inset-top))}
+  .sidebar.open{transform:none}
+  .side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 14px}
+  .side-head .close{background:rgba(255,255,255,.12);border:0;color:#fff;width:38px;height:38px;border-radius:11px;
+    display:grid;place-items:center;cursor:pointer}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(16,28,51,.45);opacity:0;pointer-events:none;
+    transition:opacity .2s;z-index:55}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .content{margin-right:0;padding:14px 12px calc(28px + env(safe-area-inset-bottom));max-width:100%}
+  .card{padding:14px;border-radius:14px}
+  .grid.two{grid-template-columns:1fr}
+  .auth{grid-template-columns:1fr;min-height:auto}
+  .auth-hero{display:none}
+  .auth-side{padding:18px 12px 34px}
+  .auth-card{padding:22px 18px;border-radius:18px;max-width:100%}
+  .auth-alt{justify-content:space-between}
+  .auth-alt .btn{width:auto}
+  .row>*{flex:1 1 100%}
+  .row .fit{flex:1 1 100%}
+  .row .fit .btn{width:100%}
+  input[type=number]{max-width:100%}
+  .course .up{flex:1 1 100%}
+  .btn{width:100%}
+  .acts .btn,.exam-item .btn,.sub-head .btn,.foot .btn{width:auto}
+  .q .row>*{flex:1 1 100%}
+  .q-head .btn{width:auto}
+  .q .row select{flex:1 1 100%}
+  .eq{padding:14px}
+  .eq .opt{max-width:none}
+  .timer{top:calc(var(--bar) + 0px);padding:10px 12px}
+  .timer .clock{font-size:19px}
+  .timer .btn{width:auto}
+}
+@media (min-width:861px){
+  .side-head{display:none}
+  .scrim{display:none!important}
+}
+
+.content.solo{margin-right:0;max-width:960px;margin-left:auto;margin-right:auto}
+@media (max-width:860px){ body:not(.in) #navbtn{display:none} }
+
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px;vertical-align:middle}
+.dot.red{background:#d92d20}.dot.green{background:#12a150}.dot.blue{background:#4b4ae0}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <button class="icon-btn" id="navbtn" onclick="toggleDrawer()" aria-label="القائمة">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+    </span>
+    <span class="brand-txt"><b class="b-full">المنصة التعليمية الذكية</b><b class="b-short">المنصة الذكية</b><small>التقييم الآلي وكشف الغش</small></span>
+  </div>
+  <div class="bar-end"><span id="who" class="who"></span></div>
+</header>
+<main id="app"></main>
+<script>
+
+let T=localStorage.tok||"",ROLE=localStorage.role||"",NAME=localStorage.name||"",SID=localStorage.sid||"";
+const $=s=>document.querySelector(s),app=$("#app");
+async function api(p,o={}){o.headers=Object.assign({"X-Token":T},o.headers||{});
+ if(o.json){o.body=JSON.stringify(o.json);o.headers["Content-Type"]="application/json";o.method="POST"}
+ const r=await fetch("/api"+p,o);if(!r.ok){let e="خطأ";try{e=(await r.json()).detail}catch(_){}
+ if(r.status==401&&T){logout();}throw new Error(e)}return r.json()}
+function logout(){localStorage.clear();T="";ROLE="";NAME="";SID="";render()}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const SVG={
+  out:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
+  book:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+  pen:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  chart:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>',
+  users:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>',
+  user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>',
+  down:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+  clock:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>',
+  x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  key:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 5l3 3M14 8l3 3"/></svg>'
+};
+function whoHTML(){if(!T)return "";
+ const role=ROLE=="doctor"?"دكتور":"طالب";
+ return `<span class="who-name">${esc(NAME)}</span><span class="who-role">${role}${ROLE=="student"&&SID?" • "+esc(SID):""}</span>
+ <button class="icon-btn logout" onclick="logout()" title="خروج" aria-label="خروج">${SVG.out}</button>`}
+function render(){document.body.classList.toggle("in",!!T);$("#who").innerHTML=whoHTML();closeDrawer();
+ if(!T)return loginView();ROLE=="doctor"?doctorView():studentView()}
+function toggleDrawer(){const s=$("#sidebar");if(!s)return;const open=!s.classList.contains("open");
+ s.classList.toggle("open",open);const sc=$("#scrim");if(sc)sc.classList.toggle("on",open);
+ document.body.classList.toggle("lock",open)}
+function closeDrawer(){const s=$("#sidebar");if(s)s.classList.remove("open");const sc=$("#scrim");if(sc)sc.classList.remove("on");
+ document.body.classList.remove("lock")}
+
+/* ---------- login / register ---------- */
+function loginView(msg){
+ app.innerHTML=`<div class="auth">
+  <section class="auth-hero">
+    <span class="hero-badge">${SVG.check} منصة تقييم آلية</span>
+    <h1>امتحانات تُصحَّح تلقائيًا، ونزاهة تُرصد بدقة</h1>
+    <p>ارفع الكتاب، أنشئ الامتحان، ودَع المنصة تصحّح الإجابات مقابل نموذج الدكتور وترصد المحاولات المشبوهة، ثم تصدّر النتائج في ملف Excel.</p>
+    <ul class="hero-list">
+      <li><span class="tick">${SVG.check}</span><span>تصحيح آلي مقابل نموذج الإجابة والكتاب</span></li>
+      <li><span class="tick">${SVG.check}</span><span>رصد اللصق والخروج من الصفحة وسرعة الكتابة</span></li>
+      <li><span class="tick">${SVG.check}</span><span>كشف الأسلوب الآلي وتصدير تقرير Excel</span></li>
+    </ul>
+  </section>
+  <section class="auth-side"><div class="auth-card">
+    <h2>تسجيل الدخول</h2>
+    <p class="lead">ادخل بياناتك للوصول إلى لوحة الدكتور أو صفحة الطالب.</p>
+    ${msg?`<p class="ok">${esc(msg)}</p>`:""}
+    <div class="field"><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" placeholder="اسم المستخدم"></div>
+    <div class="field"><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+    <p class="err" id="e" style="min-height:22px;margin:0 0 8px"></p>
+    <button class="btn block" onclick="doLogin()">دخول</button>
+    <div class="auth-alt"><span>طالب جديد؟</span><button class="btn ghost sm" onclick="regView()">إنشاء حساب</button></div>
+  </div></section>
+ </div>`;
+ const p=$("#p");if(p)p.addEventListener("keydown",e=>{if(e.key=="Enter")doLogin()});
+}
+async function doLogin(){$("#e").textContent="";
+ try{const r=await api("/login",{json:{username:$("#u").value.trim(),password:$("#p").value}});
+  T=localStorage.tok=r.token;ROLE=localStorage.role=r.role;NAME=localStorage.name=r.name;SID=localStorage.sid=r.sid||"";render()}
+ catch(e){$("#e").textContent=e.message}}
+function regView(){
+ app.innerHTML=`<div class="auth">
+  <section class="auth-hero">
+    <span class="hero-badge">${SVG.check} حساب جديد</span>
+    <h1>سجّل باسمك الحقيقي ورقمك الجامعي</h1>
+    <p>الحساب مربوط برقمك الجامعي، فلا يمكن تكراره. الاسم يظهر للدكتور في النتائج وتقرير Excel.</p>
+    <ul class="hero-list">
+      <li><span class="tick">${SVG.check}</span><span>الطلاب: الاسم الكامل + الرقم الجامعي</span></li>
+      <li><span class="tick">${SVG.check}</span><span>الدكتور: بريد إلكتروني لاستقبال تقرير التسليم</span></li>
+    </ul>
+  </section>
+  <section class="auth-side"><div class="auth-card">
+    <h2>إنشاء حساب</h2>
+    <p class="lead">كل البيانات مطلوبة للطالب ما عدا البريد والفرقة.</p>
+    <div class="field"><label for="r">نوع الحساب</label>
+      <select id="r"><option value="student">طالب</option><option value="doctor">دكتور</option></select></div>
+    <div class="field"><label for="n">الاسم الرباعي</label><input id="n" placeholder="مثال: أحمد محمد علي حسن"></div>
+    <div class="field"><label for="sid">الرقم الجامعي</label><input id="sid" inputmode="numeric" placeholder="مثال: 20240158"></div>
+    <div class="field"><label for="sec">الفرقة / الشعبة</label><input id="sec" placeholder="مثال: الفرقة الثانية"></div>
+    <div class="field"><label for="em">البريد الإلكتروني</label><input id="em" type="email" dir="ltr" placeholder="name@example.com">
+      <div class="hint">للدكتور: يستقبل عليه تقرير Excel بعد كل تسليم.</div></div>
+    <div class="field"><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" placeholder="اسم مستخدم بالحروف الإنجليزية"></div>
+    <div class="field"><label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+    <p class="err" id="e" style="min-height:22px;margin:0 0 8px"></p>
+    <button class="btn block" onclick="doReg()">إنشاء الحساب</button>
+    <div class="auth-alt"><span>لديك حساب؟</span><button class="btn ghost sm" onclick="render()">رجوع للدخول</button></div>
+  </div></section>
+ </div>`;
+}
+async function doReg(){const role=$("#r").value,name=$("#n").value.trim(),sid=$("#sid").value.trim(),un=$("#u").value.trim();
+ if(!name)return $("#e").textContent="اكتب اسمك الرباعي";
+ if(role=="student"&&!sid)return $("#e").textContent="اكتب رقمك الجامعي";
+ if(!un)return $("#e").textContent="اكتب اسم مستخدم";
+ try{await api("/register",{json:{role,name,sid,section:$("#sec").value,email:$("#em").value,username:un,password:$("#p").value}});
+  loginView("تم إنشاء الحساب ✓ سجّل دخولك دلوقتي")}catch(e){$("#e").textContent=e.message}}
+
+/* ---------- doctor ---------- */
+let TAB="courses";
+const NAV=[["courses","المقررات والكتب",SVG.book],["exam","إنشاء امتحان",SVG.pen],["results","النتائج والنزاهة",SVG.chart],["students","الطلاب",SVG.users],["me","حسابي",SVG.user]];
+function tabs(){
+ return `<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+ <aside class="sidebar" id="sidebar">
+   <div class="side-head"><span class="side-title" style="padding:0">لوحة الدكتور</span>
+     <button class="close" onclick="closeDrawer()" aria-label="إغلاق">${SVG.x}</button></div>
+   <div class="side-title">الأقسام</div>
+   <nav class="nav">${NAV.map(([k,l,ic])=>`<button class="nav-item ${TAB==k?"on":""}" onclick="goTab('${k}')"><span class="ic">${ic}</span><span>${l}</span></button>`).join("")}</nav>
+   <div class="side-foot">
+     <div class="side-user"><span class="avatar">${esc((NAME||"د").trim().charAt(0))}</span>
+       <div style="min-width:0"><div class="nm">${esc(NAME)}</div><div class="rl">دكتور • حساب شخصي</div></div></div>
+     <button class="side-out" onclick="logout()">${SVG.out} خروج</button>
+   </div>
+ </aside>
+ <div class="content"><div id="t"><div class="loading">جارٍ التحميل…</div></div></div>`;
+}
+function goTab(k){TAB=k;closeDrawer();doctorView()}
+function doctorView(){
+ app.innerHTML=tabs();
+ const fn=({courses:dCourses,exam:dExam,results:dResults,students:dStudents,me:dMe})[TAB];
+ const p=fn();if(p&&p.catch)p.catch(e=>{const t=$("#t");if(t)t.innerHTML=`<div class="card err">${esc(e.message)}</div>`});
+}
+
+async function dMe(){
+ $("#t").innerHTML=`<div class="page-head"><div><h2>حسابي</h2>
+   <div class="sub">اسمك الظاهر للطلاب وفي تقرير Excel، وكلمة مرور حسابك.</div></div></div>
+ <div class="card"><h3>اسمي</h3>
+   <p class="muted">الاسم اللي هيظهر في الصفحة وفي الإيميل. تقدر تغيّره في أي وقت.</p>
+   <div class="row">
+     <div class="field" style="margin:0;flex:1 1 240px"><label for="mn">الاسم الظاهر</label><input id="mn" value="${esc(NAME)}" placeholder="مثال: د. شريف"></div>
+     <div class="fit"><button class="btn" onclick="saveMe()">حفظ الاسم</button></div>
+   </div>
+   <p id="mm" class="muted" style="margin:8px 0 0;min-height:20px"></p>
+ </div>
+ <div class="card"><h3>كلمة المرور</h3>
+   <p class="muted">غيّر كلمة المرور الافتراضية قبل ما تشارك رابط المنصة. محتاج تكتب كلمة المرور الحالية للتأكيد.</p>
+   <div class="field"><label for="pw0">كلمة المرور الحالية</label><input id="pw0" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية"></div>
+   <div class="row">
+     <div class="field"><label for="pw1">كلمة المرور الجديدة</label><input id="pw1" type="password" autocomplete="new-password" placeholder="4 أحرف على الأقل"></div>
+     <div class="field"><label for="pw2">تأكيد الجديدة</label><input id="pw2" type="password" autocomplete="new-password" placeholder="اكتبها مرة تانية"></div>
+   </div>
+   <p id="pwm" class="muted" style="margin:0 0 10px;min-height:20px"></p>
+   <button class="btn" onclick="changePw()">تغيير كلمة المرور</button>
+ </div>`;
+}
+async function saveMe(){
+ try{const r=await api("/me/name",{json:{name:$("#mn").value}});NAME=localStorage.name=r.name;
+  $("#who").innerHTML=whoHTML();const m=$("#mm");m.className="ok";m.textContent="تم الحفظ ✓"}
+ catch(e){const m=$("#mm");m.className="err";m.textContent=e.message}}
+async function changePw(){
+ const cur=$("#pw0").value,n1=$("#pw1").value,n2=$("#pw2").value,m=$("#pwm");
+ const bad=t=>{m.className="err";m.textContent=t};
+ m.className="muted";m.textContent="";
+ if(!cur)return bad("اكتب كلمة المرور الحالية");
+ if(!n1)return bad("اكتب كلمة المرور الجديدة");
+ if(n1.length<4)return bad("كلمة المرور الجديدة قصيرة (4 أحرف على الأقل)");
+ if(n1!==n2)return bad("كلمتا المرور الجديدتان غير متطابقتين");
+ try{await api("/me/password",{json:{current:cur,new_password:n1}});
+  $("#pw0").value="";$("#pw1").value="";$("#pw2").value="";
+  m.className="ok";m.textContent="تم تغيير كلمة المرور ✓ استخدم الجديدة في الدخول من الآن."}
+ catch(e){bad(e.message)}
+}
+
+async function dStudents(){
+ const ss=await api("/students");
+ $("#t").innerHTML=`<div class="page-head"><div><h2>الطلاب المسجلون (${ss.length})</h2>
+   <div class="sub">كل طالب يعمل حساب باسمه ورقمه الجامعي من صفحة الدخول.</div></div></div>
+ <div class="card">${ss.length?ss.map(s=>`<div class="person">
+   <span class="avatar" style="background:var(--brand-soft);color:var(--brand)">${esc((s.name||"ط").trim().charAt(0))}</span>
+   <div class="nm">${esc(s.name)}</div>
+   <div class="kv"><span>الرقم الجامعي: ${esc(s.sid)||"—"}</span><span>${esc(s.section)||"—"}</span><span dir="ltr">${esc(s.username)}</span></div>
+ </div>`).join(""):`<p class="muted">لا يوجد طلاب بعد. كل طالب يعمل حساب جديد من صفحة الدخول باسمه ورقمه الجامعي.</p>`}</div>`;
+}
+
+async function dCourses(){
+ const cs=await api("/courses");
+ $("#t").innerHTML=`<div class="page-head"><div><h2>المقررات والكتب</h2>
+   <div class="sub">ارفع كتاب المادة مرة واحدة، والمنصة تفهرسه وتستخدمه في التصحيح الآلي.</div></div></div>
+ <div class="card"><h3>مقرر جديد</h3>
+   <div class="row">
+     <div class="field" style="margin:0;flex:1 1 220px"><label for="cn">اسم المادة</label><input id="cn" placeholder="مثال: شبكات الحاسب"></div>
+     <div class="fit"><button class="btn" onclick="addCourse()">إضافة المقرر</button></div>
+   </div>
+ </div>`+
+ (cs.length?cs.map(c=>`<div class="card"><div class="course">
+   <span class="ico">${SVG.book}</span>
+   <div class="meta"><b>${esc(c.name)}</b><div class="muted">${c.chunks?c.chunks+" جزء مفهرس من الكتاب":"لم يُرفع كتاب بعد"}</div></div>
+   <div class="up"><input type="file" id="f${c.id}" accept=".pdf,.txt">
+     <button class="btn sm" onclick="upBook(${c.id})">رفع وفهرسة الكتاب</button>
+     <span id="m${c.id}" class="muted"></span></div>
+ </div></div>`).join(""):`<div class="card center muted">لا توجد مقررات بعد. أضف أول مقرر من الأعلى.</div>`);
+}
+async function addCourse(){const n=$("#cn").value.trim();if(!n)return $("#cn").focus();
+ await api("/courses",{json:{name:n}});dCourses()}
+async function upBook(id){
+ const f=$("#f"+id).files[0];if(!f)return;
+ const fd=new FormData();fd.append("file",f);$("#m"+id).textContent="جارٍ الفهرسة...";
+ try{await api(`/courses/${id}/book`,{method:"POST",body:fd});dCourses()}
+ catch(e){$("#m"+id).innerHTML=`<span class=err>${esc(e.message)}</span>`}}
+
+let QS=[];
+async function dExam(){
+ const cs=await api("/courses");
+ QS=QS.length?QS:[{type:"essay",text:"",points:5,model_answer:"",rubric:"",choices:[]}];
+ $("#t").innerHTML=`<div class="page-head"><div><h2>إنشاء امتحان</h2>
+   <div class="sub">حدد المقرر والمدة والأسئلة، ثم احفظ لنشر الامتحان للطلاب.</div></div></div>
+ <div class="card"><h3>بيانات الامتحان</h3>
+   <div class="field"><label for="ec">المقرر</label>
+     <select id="ec">${cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+     ${cs.length?"":`<div class="hint">مفيش مقررات لسه — أضف مقرر من تبويب المقررات الأول.</div>`}</div>
+   <div class="field"><label for="et">عنوان الامتحان</label><input id="et" placeholder="مثال: امتحان منتصف الفصل"></div>
+   <div class="row">
+     <div class="field"><label for="ed">المدة (دقيقة)</label><input id="ed" type="number" min="1" value="30"></div>
+     <div class="field"><label for="es">يبدأ</label><input id="es" type="datetime-local"></div>
+     <div class="field"><label for="ee">ينتهي</label><input id="ee" type="datetime-local"></div>
+   </div>
+   <div class="hint">اترك البداية والنهاية فاضية لو الامتحان متاح على طول.</div>
+ </div>
+ <div class="card"><h3>الأسئلة</h3><div id="qs"></div>
+   <div class="acts" style="margin-top:12px">
+     <button class="btn ghost" onclick="addQ()">+ إضافة سؤال</button>
+     <button class="btn" onclick="saveExam()">حفظ ونشر الامتحان</button>
+   </div>
+   <p class="err" id="em" style="min-height:20px;margin:8px 0 0"></p>
+ </div>`;
+ drawQ();
+}
+function drawQ(){
+ $("#qs").innerHTML=QS.map((q,i)=>`<div class="q">
+   <div class="q-head"><b>سؤال ${i+1}</b>
+     <button class="btn danger sm" onclick="QS.splice(${i},1);drawQ()">حذف</button></div>
+   <div class="row" style="margin-bottom:10px">
+     <div class="field" style="margin:0;flex:1 1 180px"><label>نوع السؤال</label>
+       <select onchange="QS[${i}].type=this.value;drawQ()">
+         <option value="essay" ${q.type=="essay"?"selected":""}>مقالي</option>
+         <option value="mcq" ${q.type=="mcq"?"selected":""}>اختيار من متعدد</option>
+         <option value="tf" ${q.type=="tf"?"selected":""}>صح / خطأ</option>
+       </select></div>
+     <div class="field" style="margin:0;flex:0 1 160px"><label>الدرجة</label>
+       <input type="number" min="0" step="0.5" value="${q.points}" oninput="QS[${i}].points=+this.value||0"></div>
+   </div>
+   <div class="field"><label>نص السؤال</label>
+     <textarea placeholder="اكتب السؤال هنا" oninput="QS[${i}].text=this.value">${esc(q.text)}</textarea></div>
+   ${q.type=="mcq"?`<div class="field"><label>الاختيارات (واحد في كل سطر)</label>
+     <textarea placeholder="اكتب كل اختيار في سطر" oninput="QS[${i}].choices=this.value.split('\\n').filter(x=>x.trim())">${esc(q.choices.join("\n"))}</textarea></div>`:""}
+   ${q.type=="tf"?`<div class="field"><label>الإجابة الصحيحة</label>
+     <select onchange="QS[${i}].model_answer=this.value"><option value="">اختر الإجابة</option>
+       <option ${q.model_answer=="صح"?"selected":""}>صح</option><option ${q.model_answer=="خطأ"?"selected":""}>خطأ</option></select></div>`
+   :`<div class="field"><label>${q.type=="mcq"?"الإجابة الصحيحة (نص الاختيار بالضبط)":"نموذج الإجابة المثالي"}</label>
+     <textarea placeholder="${q.type=="mcq"?"انسخ نص الاختيار الصحيح هنا":"اكتب الإجابة النموذجية"}" oninput="QS[${i}].model_answer=this.value">${esc(q.model_answer)}</textarea></div>`}
+   ${q.type=="essay"?`<div class="field" style="margin-bottom:0"><label>عناصر التقييم (Rubric)</label>
+     <textarea placeholder="عنصر في كل سطر أو مفصولة بفواصل" oninput="QS[${i}].rubric=this.value">${esc(q.rubric)}</textarea>
+     <div class="hint">كل عنصر بتكتبه بيزوّد دقة التصحيح الآلي.</div></div>`:""}
+ </div>`).join("");
+}
+function addQ(){QS.push({type:"essay",text:"",points:5,model_answer:"",rubric:"",choices:[]});drawQ()}
+async function saveExam(){
+ const ts=v=>v?new Date(v).getTime()/1000:null;
+ const m=$("#em");m.textContent="";
+ if(!$("#ec").value)return m.textContent="أضف مقرر أولًا";
+ if(QS.some(q=>!String(q.text||"").trim()))return m.textContent="فيه سؤال من غير نص";
+ try{await api("/exams",{json:{course_id:+$("#ec").value,title:$("#et").value||"امتحان",duration_min:+$("#ed").value,
+   start_at:ts($("#es").value),end_at:ts($("#ee").value),questions:QS}});
+  QS=[];TAB="results";doctorView()}catch(e){m.textContent=e.message}}
+
+async function dResults(){
+ const ex=await api("/exams");
+ $("#t").innerHTML=`<div class="page-head"><div><h2>النتائج والنزاهة</h2>
+   <div class="sub">افتح امتحان لعرض إجابات الطلاب وتنبيهات النزاهة، وصدّر التقرير Excel.</div></div></div>`+
+ (ex.length?ex.map(e=>`<div class="card"><div class="exam-item" style="border:0;padding:0">
+   <div class="meta"><b>${esc(e.title)}</b>
+     <div class="muted">${esc(e.course)} • ${e.questions} سؤال • ${e.submissions} تسليم</div></div>
+   <div class="acts">
+     <button class="btn sm" onclick="loadRes(${e.id})">عرض النتائج</button>
+     <a class="btn sm line" href="/api/exams/${e.id}/excel?token=${T}">${SVG.down} Excel</a>
+   </div></div><div id="r${e.id}"></div></div>`).join(""):`<div class="card center muted">لا توجد امتحانات بعد.</div>`);
+}
+const TG=f=>f=="سليم"?"t0":f=="مراجعة"?"t1":"t2";
+async function loadRes(id){
+ const rs=await api(`/exams/${id}/results`);const pr=await api(`/exams/${id}/presence`);const pmap={};pr.forEach(p=>pmap[p.student_id]=p);
+ $("#r"+id).innerHTML=rs.length?rs.map(s=>{const pz=pmap[s.student_id];
+ return `<div class="sub-card" style="margin-top:12px">
+  <div class="sub-head"><span class="nm">${esc(s.name)}</span><span class="pill">${esc(s.sid)}</span>
+    <span class="score-big">${s.total}</span><span class="muted">درجة</span>
+    <span class="pill">${SVG.clock} ${s.minutes} دقيقة</span>
+    ${s.leaves?`<span class="tag t2"><span class="dot red"></span>خرج من صفحة الامتحان ${s.leaves} مرة</span>`:`<span class="tag t0">✓ لم يخرج من الصفحة</span>`}</div>
+  ${pz&&pz.events.length?`<details class="ev"><summary>سجل الخروج والعودة (${pz.events.length})</summary>
+    <div>${pz.events.map(e=>`${e.event=="leave"?"<span class=\"dot red\"></span>خرج من الصفحة":e.event=="return"?"<span class=\"dot green\"></span>رجع للصفحة":"<span class=\"dot blue\"></span>بدأ الامتحان"} — ${new Date(e.ts*1000).toLocaleTimeString("ar-EG")}`).join("<br>")}</div></details>`:""}
+  ${s.answers.map(a=>`<div class="ans">
+    <div class="qt">س${a.pos} • ${a.points} درجة</div>
+    <div>${esc(a.qtext)}</div>
+    <div class="at" style="margin-top:6px">${esc(a.answer)||"<i class='muted'>— لا توجد إجابة —</i>"}</div>
+    <div class="why"><b>التصحيح:</b> ${esc(a.reason)}</div>
+    ${a.flag&&a.flag!="سليم"?`<div style="margin-top:8px"><span class="tag ${TG(a.flag)}">${esc(a.flag)}</span> <span class="muted">${esc(a.flag_reason)}</span></div>`:""}
+    <div class="foot"><span class="muted">الدرجة:</span>
+      <input type="number" step="0.5" id="o${a.id}" value="${a.final}" max="${a.points}">
+      <span class="muted">من ${a.points}</span>
+      <button class="btn sm" onclick="ovr(${a.id},${id})">اعتماد</button></div>
+  </div>`).join("")}
+ </div>`}).join(""):`<p class="muted">لا توجد تسليمات.</p>`;
+}
+async function ovr(a,id){await api(`/answers/${a}/override`,{json:{score:+$("#o"+a).value}});loadRes(id)}
+
+/* ---------- student ---------- */
+async function studentView(){
+ const ex=await api("/exams");
+ app.innerHTML=`<div class="content solo">
+  <div class="card" style="background:linear-gradient(135deg,#18213c 0%,#2b2352 60%,#3a2a6b 100%);color:#fff;border:0">
+    <h2 style="margin-bottom:6px">أهلاً ${esc(NAME)}</h2>
+    <p style="color:#cdd6ea;margin:0">رقمك الجامعي: ${esc(SID)||"—"} — الامتحانات المتاحة لك ظاهرة تحت.</p>
+  </div>
+  <div class="page-head"><div><h2>الامتحانات المتاحة</h2>
+    <div class="sub">اقرأ التعليمات قبل البدء، والوقت بيبدأ من لحظة الضغط على "ابدأ الامتحان".</div></div></div>
+  ${ex.map(e=>{const m=e.mine,done=m&&m.status!="in_progress";
+   return `<div class="card"><div class="exam-item" style="border:0;padding:0">
+     <div class="meta"><b>${esc(e.title)}</b>
+       <div class="muted">${esc(e.course)} • ${e.duration_min} دقيقة • ${e.questions} سؤال</div>
+       ${e.start_at?`<span class="pill">${SVG.clock} يبدأ: ${new Date(e.start_at*1000).toLocaleString("ar-EG")}</span> `:""}
+       ${e.end_at?`<span class="pill">ينتهي: ${new Date(e.end_at*1000).toLocaleString("ar-EG")}</span>`:""}
+     </div>
+     <div class="acts">${done?`<span class="tag t0">تم التسليم — الدرجة: ${m.total}</span>`
+       :`<button class="btn" onclick="startExam(${e.id})">${m?"استكمال الامتحان":"ابدأ الامتحان"}</button>`}</div>
+   </div></div>`}).join("")||`<div class="card center muted">لا توجد امتحانات متاحة حاليًا.</div>`}
+ </div>`;
+}
+
+let EX=null,TEL={},TIMER=null,focused=true,away=false;
+function ping(ev){if(!EX)return;try{fetch("/api/exams/"+EX.id+"/presence",{method:"POST",keepalive:true,
+ headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify({event:ev})})}catch(_){}}
+async function startExam(id){
+ try{EX=await api(`/exams/${id}/start`,{method:"POST"});EX.id=id;EX.skew=EX.now-Date.now()/1000;away=false;ping("start")}
+ catch(e){return alert(e.message)}
+ TEL={};EX.questions.forEach(q=>TEL[q.id]={pastes:0,pasted_chars:0,tab_switches:0,first:null,last:null,active:0,lastKey:null});
+ app.innerHTML=`<div class="content solo">
+  <div class="timer" id="tbar">${SVG.clock}<span class="clock" id="tm">--:--</span>
+    <span class="t-title">${esc(EX.title)}</span>
+    <button class="btn sm" onclick="submitExam()" id="sb">تسليم الامتحان</button></div>
+  <div class="card" style="padding:14px 16px">
+    <b>الطالب: ${esc(NAME)}</b> <span class="muted">• الرقم الجامعي: ${esc(SID)||"—"} • ${EX.questions.length} سؤال</span>
+  </div>
+  <div class="card card-flat" style="padding:12px 16px">
+    <span class="muted">يتم تسجيل اللصق والخروج من هذه الصفحة وسرعة الكتابة، ويراجعها الدكتور. جاوب بتركيز وسلّم قبل انتهاء الوقت.</span>
+  </div>
+  ${EX.questions.map(q=>`<div class="eq">
+    <span class="qn">س${q.pos} <span style="color:var(--muted);font-weight:600">(${q.points} درجة)</span></span>
+    <div class="qtxt">${esc(q.text)}</div>
+    ${q.type=="essay"?`<textarea data-q="${q.id}" placeholder="اكتب إجابتك هنا..."></textarea>`
+      :(q.type=="mcq"?q.choices:[...["صح","خطأ"]]).map(c=>`<label class="opt"><input type="radio" name="q${q.id}" value="${esc(c)}"><span>${esc(c)}</span></label>`).join("")}
+  </div>`).join("")}
+  <div class="submit-bar"><button class="btn block" onclick="submitExam()">تسليم الامتحان</button></div>
+ </div>`;
+ window.scrollTo(0,0);
+ document.querySelectorAll("textarea[data-q]").forEach(t=>{const id=t.dataset.q,d=TEL[id];
+  t.addEventListener("paste",e=>{d.pastes++;d.pasted_chars+=(e.clipboardData.getData("text")||"").length});
+  t.addEventListener("keydown",()=>{const n=Date.now();if(!d.first)d.first=n;if(d.lastKey&&n-d.lastKey<30000)d.active+=n-d.lastKey;d.lastKey=n;d.last=n});
+  t.addEventListener("focus",()=>{window._cur=id})});
+ document.addEventListener("visibilitychange",onVis);window.addEventListener("blur",onBlur);window.addEventListener("focus",back);
+ clearInterval(TIMER);TIMER=setInterval(tick,500);tick();
+}
+let lastBlur=0;
+function bump(){if(!EX)return;const now=Date.now();if(now-lastBlur<800)return;lastBlur=now;away=true;ping("leave");
+ const ids=window._cur&&TEL[window._cur]?[window._cur]:Object.keys(TEL);ids.forEach(i=>TEL[i].tab_switches++)}
+function back(){if(!EX||!away)return;away=false;ping("return")}
+function onVis(){if(document.hidden)bump();else back()}
+function onBlur(){bump()}
+function tick(){if(!EX)return;const left=Math.round(EX.deadline-(Date.now()/1000+EX.skew));const m=Math.max(0,left);
+ const tm=$("#tm");if(tm)tm.textContent=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+ const bar=$("#tbar");if(bar)bar.classList.toggle("low",m<=60);
+ if(left<=0)submitExam(true)}
+async function submitExam(auto){
+ if(!EX)return;const ex=EX;EX=null;clearInterval(TIMER);
+ document.removeEventListener("visibilitychange",onVis);window.removeEventListener("blur",onBlur);window.removeEventListener("focus",back);
+ const answers=ex.questions.map(q=>{const d=TEL[q.id];let a="";
+  if(q.type=="essay"){const el=document.querySelector(`textarea[data-q="${q.id}"]`);a=el?el.value:""}
+  else{const r=document.querySelector(`input[name=q${q.id}]:checked`);a=r?r.value:""}
+  const secs=d.first?Math.max(1,(d.active||(d.last-d.first))/1000):1;
+  return {question_id:q.id,answer:a,pastes:d.pastes,pasted_chars:d.pasted_chars,tab_switches:d.tab_switches,seconds:q.type=="essay"?secs:0}});
+ app.innerHTML=`<div class="content solo"><div class="card center"><h2>جارٍ تصحيح الإجابات…</h2>
+   <p class="muted">المنصة بتقارن إجاباتك بنموذج الدكتور والكتاب. ثواني قليلة.</p></div></div>`;
+ try{await api(`/exams/${ex.id}/submit`,{json:{answers}});
+  app.innerHTML=`<div class="content solo"><div class="card center" style="padding:34px 20px">
+   <div style="width:64px;height:64px;border-radius:50%;background:#e8f8ee;color:#0d7a3c;display:grid;place-items:center;margin:0 auto 14px">
+     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg></div>
+   <h2>تم التسليم ✓</h2><p class="muted">${auto?"انتهى الوقت وتم التسليم تلقائيًا. ":""}الدرجة تظهر للدكتور، وتقدر ترجع للامتحانات.</p>
+   <button class="btn" onclick="studentView()">رجوع للامتحانات</button></div></div>`}
+ catch(e){app.innerHTML=`<div class="content solo"><div class="card err">${esc(e.message)}
+   <div style="margin-top:12px"><button class="btn ghost" onclick="studentView()">رجوع</button></div></div></div>`}
+}
+render();
+</script>
+</body>
+</html>
