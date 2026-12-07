@@ -16,10 +16,19 @@ EXPORTS = os.path.join(DATA_DIR, "exports"); os.makedirs(EXPORTS, exist_ok=True)
 app = FastAPI(title="Smart Assessment Platform")
 
 def db():
-    c = sqlite3.connect(DB); c.row_factory = sqlite3.Row; return c
+    # timeout=30 + busy_timeout: writers wait for each other instead of failing after 5s
+    c = sqlite3.connect(DB, timeout=30)
+    c.row_factory = sqlite3.Row
+    try: c.execute("pragma busy_timeout=30000")
+    except Exception: pass
+    return c
 
 def init():
     c = db()
+    try:
+        c.execute("pragma journal_mode=WAL")      # readers never block the writer
+        c.execute("pragma synchronous=NORMAL")
+    except Exception: pass
     c.executescript("""
     create table if not exists users(id integer primary key, username text unique, pw text, role text, name text, sid text, section text, email text);
     create table if not exists sessions(token text primary key, user_id integer);
@@ -195,18 +204,59 @@ def notify(exam_id, student_name, total):
     except Exception as e: print("mail failed", e)
 
 def run_grading(sub_id):
-    c = db(); s = c.execute("select * from submissions where id=?", (sub_id,)).fetchone()
-    ex = c.execute("select * from exams where id=?", (s["exam_id"],)).fetchone()
-    total = 0
-    for a in c.execute("select * from answers where submission_id=?", (sub_id,)).fetchall():
-        q = dict(c.execute("select * from questions where id=?", (a["question_id"],)).fetchone())
-        sc, reason = grade(q, a["answer"], ex["course_id"])
-        flag, fscore, fr = ("سليم", 0, "")
-        if q["type"] == "essay": flag, fscore, fr = integrity(a["answer"], json.loads(a["tele"] or "{}"), 0)
-        c.execute("update answers set score=?, reason=?, flag=?, flag_reason=? where id=?", (sc, reason, flag, fr, a["id"])); total += sc
-    c.execute("update submissions set total=?, status='graded' where id=?", (total, sub_id)); c.commit()
-    u = c.execute("select name from users where id=?", (s["student_id"],)).fetchone(); c.close()
-    notify(s["exam_id"], u["name"], total)
+    """Grade a submission.
+
+    Phase 1 (read): load submission, exam, questions and answers, then CLOSE the
+    connection. No write lock is held while the model is called over the network.
+    Phase 2 (score): all scoring/network work happens with no open transaction.
+    Phase 3 (write): one short transaction per answer, closed in a finally block.
+    """
+    c = db()
+    try:
+        s = c.execute("select * from submissions where id=?", (sub_id,)).fetchone()
+        if not s: return
+        ex = c.execute("select * from exams where id=?", (s["exam_id"],)).fetchone()
+        items = []
+        for a in c.execute("select * from answers where submission_id=?", (sub_id,)).fetchall():
+            q = c.execute("select * from questions where id=?", (a["question_id"],)).fetchone()
+            if q: items.append((a["id"], dict(q), a["answer"], a["tele"]))
+        stu = c.execute("select name from users where id=?", (s["student_id"],)).fetchone()
+    finally:
+        c.close()
+    course_id = ex["course_id"]; exam_id = s["exam_id"]
+    student_name = stu["name"] if stu else ""
+
+    # ---- scoring phase: no database transaction open here ----
+    graded = []
+    for aid, q, ans, tele in items:
+        flag, fr = "سليم", ""
+        try:
+            sc, reason = grade(q, ans, course_id)
+        except Exception as e:
+            print("grading failed for answer", aid, e)
+            sc, reason = 0.0, "تعذر التصحيح الآلي، يحتاج مراجعة يدوية."
+            if q["type"] == "essay": flag, fr = "مراجعة", "تعذر التصحيح الآلي"
+        if q["type"] == "essay":
+            try:
+                flag, _fscore, fr = integrity(ans, json.loads(tele or "{}"), 0)
+            except Exception as e:
+                print("integrity check failed for answer", aid, e)
+        graded.append((sc, reason, flag, fr, aid))
+    total = sum(g[0] for g in graded)
+
+    # ---- write phase: short transactions, one per answer, connection always closed ----
+    c = db()
+    try:
+        for sc, reason, flag, fr, aid in graded:
+            c.execute("update answers set score=?, reason=?, flag=?, flag_reason=? where id=?", (sc, reason, flag, fr, aid))
+            c.commit()
+        c.execute("update submissions set total=?, status='graded' where id=?", (total, sub_id))
+        c.commit()
+    finally:
+        c.close()
+
+    try: notify(exam_id, student_name, total)
+    except Exception as e: print("notify failed", e)
 
 # ---------- API ----------
 class Login(BaseModel): username: str; password: str
@@ -222,8 +272,24 @@ class NameIn(BaseModel): name: str
 def set_name(b: NameIn, x_token: str = Header(None)):
     u = user(x_token, "doctor"); n = " ".join(b.name.split())
     if not n: raise HTTPException(400, "اكتب الاسم")
-    c = db(); c.execute("update users set name=? where id=?", (n, u["id"])); c.commit(); c.close()
+    c = db()
+    try:
+        c.execute("update users set name=? where id=?", (n, u["id"])); c.commit()
+    finally: c.close()
     return {"name": n}
+
+class PwIn(BaseModel): current: str; new_password: str
+@app.post("/api/me/password")
+def change_password(b: PwIn, x_token: str = Header(None)):
+    u = user(x_token, "doctor")
+    if not b.current or hp(b.current) != u["pw"]: raise HTTPException(400, "كلمة المرور الحالية غير صحيحة")
+    if len(b.new_password) < 4: raise HTTPException(400, "كلمة المرور الجديدة قصيرة (4 أحرف على الأقل)")
+    if b.new_password == b.current: raise HTTPException(400, "كلمة المرور الجديدة نفس القديمة")
+    c = db()
+    try:
+        c.execute("update users set pw=? where id=?", (hp(b.new_password), u["id"])); c.commit()
+    finally: c.close()
+    return {"ok": True}
 
 class Reg(BaseModel): username: str; password: str; name: str; sid: str = ""; section: str = ""; role: str = "student"; email: str = ""
 @app.post("/api/register")
